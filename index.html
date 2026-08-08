@@ -530,15 +530,14 @@ footer {
 </div>
 
 
-<script>
-const sheetURL = 'https://opensheet.elk.sh/1F-Zjv-THQiZ6Hb6_NQULE7q1QYmlxcG47-6UV63AC2o/Sheet1';
+<script>const sheetURL = 'https://opensheet.elk.sh/1F-Zjv-THQiZ6Hb6_NQULE7q1QYmlxcG47-6UV63AC2o/Sheet1';
 const CACHE_KEY = 'kenaquatic_cache_v1';
 
 let products = [];
 let currentCategory = "ikan";
-let lastChanges = null; // menyimpan hasil deteksi perubahan terbaru
+let lastChanges = null;
 
-/* ================= TYPING ================= */
+/* ================= TYPING EFFECT ================= */
 const text = "Soal Channa, tidak perlu ditanya, disini tempatnya";
 let i = 0;
 
@@ -546,14 +545,15 @@ function typeEffect(){
     if(i < text.length){
         document.getElementById("typed-text").textContent += text[i];
         i++;
-        setTimeout(typeEffect,50);
+        setTimeout(typeEffect, 50);
     } else {
-        setTimeout(hideTyping,5000);
+        setTimeout(hideTyping, 5000);
     }
 }
 
 function hideTyping(){
     const box = document.getElementById("type-box");
+    if(!box) return;
     box.style.height = "0";
     box.style.margin = "0";
     box.style.padding = "0";
@@ -593,7 +593,7 @@ function saveCache(data) {
             timestamp: Date.now(),
             data: data
         }));
-    } catch(e) { /* quota exceeded — abaikan */ }
+    } catch(e) {}
 }
 
 function loadCache() {
@@ -606,36 +606,28 @@ function loadCache() {
 
 /* ================= DETEKSI PERUBAHAN ================= */
 function detectChanges(oldProducts, newProducts) {
+    const now = new Date();
+    const timeStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+
     const changes = {
         newItems:     [],
         priceChanges: [],
         stockChanges: [],
-        timestamp:    new Date().toLocaleString('id-ID', {
-            day:'2-digit', month:'short', year:'numeric',
-            hour:'2-digit', minute:'2-digit'
-        })
+        timestamp:    timeStr
     };
 
     if (!oldProducts || oldProducts.length === 0) return changes;
 
-    // Buat map berdasarkan nama produk (lowercase) sebagai key
     const oldMap = {};
     oldProducts.forEach(p => {
         oldMap[p.name.trim().toLowerCase()] = p;
     });
 
-    const newMap = {};
-    newProducts.forEach(p => {
-        newMap[p.name.trim().toLowerCase()] = p;
-    });
-
-    // Cek produk baru & perubahan harga/stok
     newProducts.forEach(p => {
         const key = p.name.trim().toLowerCase();
-        const old  = oldMap[key];
+        const old = oldMap[key];
 
         if (!old) {
-            // Produk baru sama sekali
             changes.newItems.push({
                 name:     p.name,
                 category: p.category,
@@ -645,7 +637,6 @@ function detectChanges(oldProducts, newProducts) {
             return;
         }
 
-        // Cek perubahan harga
         if (old.price !== p.price) {
             changes.priceChanges.push({
                 name:     p.name,
@@ -655,7 +646,6 @@ function detectChanges(oldProducts, newProducts) {
             });
         }
 
-        // Cek perubahan stok
         if (old.stock !== p.stock) {
             changes.stockChanges.push({
                 name:     p.name,
@@ -674,7 +664,6 @@ function totalChanges(c) {
     return c.newItems.length + c.priceChanges.length + c.stockChanges.length;
 }
 
-/* ================= BADGE NOTIFIKASI ================= */
 function updateBadge(count) {
     const badge = document.getElementById('notif-badge');
     if (count > 0) {
@@ -685,7 +674,14 @@ function updateBadge(count) {
     }
 }
 
-/* ================= FETCH ================= */
+/* ================= HELPER YOUTUBE ID ================= */
+function getYouTubeId(url) {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+}
+
+/* ================= FETCH DATA ================= */
 function fetchInventory(isSilent=false){
     if(!isSilent) showSkeleton();
 
@@ -704,23 +700,18 @@ function fetchInventory(isSilent=false){
             };
         });
 
-        // Ambil cache lama
         const cached = loadCache();
         const oldProducts = cached ? cached.data : null;
 
-        // Deteksi perubahan
         const changes = detectChanges(oldProducts, newProducts);
         lastChanges = changes;
 
         const count = totalChanges(changes);
-
         if (count > 0) {
             updateBadge(count);
         }
 
-        // Simpan cache baru
         saveCache(newProducts);
-
         products = newProducts;
         render();
     })
@@ -729,7 +720,7 @@ function fetchInventory(isSilent=false){
     });
 }
 
-/* ================= RENDER ================= */
+/* ================= RENDER PRODUK ================= */
 function render(){
     const display = document.getElementById("product-display");
     let filtered = products
@@ -761,13 +752,11 @@ function render(){
 
         let mediaHtml = "";
         const url = p.url.toLowerCase();
+        const ytId = getYouTubeId(p.url);
 
-        if (url.includes("youtube.com") || url.includes("youtu.be")) {
-            const videoId = url.includes("v=")
-                ? url.split('v=')[1]?.split('&')[0]
-                : url.split('/').pop();
+        if (ytId) {
             mediaHtml = `<iframe width="100%" height="200"
-                src="https://www.youtube.com/embed/${videoId}"
+                src="https://www.youtube.com/embed/${ytId}"
                 frameborder="0" allowfullscreen
                 style="border-radius:8px;"></iframe>`;
         } else if (url.match(/\.(mp4|webm|mov)$/)) {
@@ -797,7 +786,7 @@ function render(){
                         ${p.desc}
                     </div>
                     ${!isOutOfStock ? `
-                        <a class="btn-buy-wa" href="https://wa.me/6281391676392?text=Halo, saya ingin beli ${p.name}">
+                        <a class="btn-buy-wa" href="https://wa.me/6281391676392?text=Halo,%20saya%20ingin%20beli%20${encodeURIComponent(p.name)}">
                             Tanya ?
                         </a>
                     ` : '<p style="color:red; font-weight:bold;">Produk Sementara Tidak Tersedia</p>'}
@@ -808,7 +797,6 @@ function render(){
     }).join("");
 }
 
-/* ================= TOGGLE CARD ================= */
 function toggleItem(el){
     const item = el.closest('.curtain-item');
     const isActive = item.classList.contains("active");
@@ -818,12 +806,8 @@ function toggleItem(el){
 
 /* ================= UPDATE LOG MODAL ================= */
 function openUpdateLog() {
-    const modal = document.getElementById('update-log-modal');
-    modal.classList.add('open');
-
-    // Reset badge
+    document.getElementById('update-log-modal').classList.add('open');
     updateBadge(0);
-
     renderLogBody();
 }
 
@@ -832,7 +816,6 @@ function closeUpdateLog() {
 }
 
 function handleLogModalBgClick(e) {
-    // Tutup jika klik di luar log-sheet
     if (e.target === document.getElementById('update-log-modal')) closeUpdateLog();
 }
 
@@ -841,9 +824,9 @@ function fmt(price) {
 }
 
 function renderLogBody() {
-    const body      = document.getElementById('log-body');
-    const tsEl      = document.getElementById('log-timestamp');
-    const changes   = lastChanges;
+    const body    = document.getElementById('log-body');
+    const tsEl    = document.getElementById('log-timestamp');
+    const changes = lastChanges;
 
     if (!changes) {
         body.innerHTML = `
@@ -855,12 +838,9 @@ function renderLogBody() {
     }
 
     tsEl.textContent = changes.timestamp || '—';
-
     const total = totalChanges(changes);
 
     if (total === 0) {
-        // Cek apakah ini first load (tidak ada cache sebelumnya) atau memang tidak ada perubahan
-        const cached = loadCache();
         body.innerHTML = `
         <div class="log-empty">
             <div class="log-empty-icon">✅</div>
@@ -873,7 +853,6 @@ function renderLogBody() {
 
     let html = '';
 
-    /* ---- PRODUK BARU ---- */
     if (changes.newItems.length > 0) {
         html += `
         <div class="log-section">
@@ -883,7 +862,6 @@ function renderLogBody() {
                     ${changes.newItems.length}
                 </span>
             </div>`;
-
         changes.newItems.forEach(item => {
             html += `
             <div class="log-item new-item">
@@ -895,11 +873,9 @@ function renderLogBody() {
                 </div>
             </div>`;
         });
-
         html += `</div>`;
     }
 
-    /* ---- PERUBAHAN HARGA ---- */
     if (changes.priceChanges.length > 0) {
         html += `
         <div class="log-section">
@@ -909,7 +885,6 @@ function renderLogBody() {
                     ${changes.priceChanges.length}
                 </span>
             </div>`;
-
         changes.priceChanges.forEach(item => {
             const naik = item.newPrice > item.oldPrice;
             const selisih = Math.abs(item.newPrice - item.oldPrice);
@@ -927,11 +902,9 @@ function renderLogBody() {
                 </div>
             </div>`;
         });
-
         html += `</div>`;
     }
 
-    /* ---- PERUBAHAN STOK ---- */
     if (changes.stockChanges.length > 0) {
         html += `
         <div class="log-section">
@@ -941,7 +914,6 @@ function renderLogBody() {
                     ${changes.stockChanges.length}
                 </span>
             </div>`;
-
         changes.stockChanges.forEach(item => {
             const naik    = item.newStock > item.oldStock;
             const selisih = Math.abs(item.newStock - item.oldStock);
@@ -961,22 +933,14 @@ function renderLogBody() {
                 </div>
             </div>`;
         });
-
         html += `</div>`;
     }
 
     html += `<p class="log-footer-note">Data diperbarui otomatis setiap 60 detik</p>`;
-
     body.innerHTML = html;
 }
 
-/* ================= INIT ================= */
-fetchInventory();
-
-// Silent update tiap 60 detik
-setInterval(() => fetchInventory(true), 60000);
-
-/* ================= PREVIEW MODAL ================= */
+/* ================= PREVIEW MODAL & PINCH ZOOM ================= */
 let modal     = document.getElementById('preview-modal');
 let container = document.getElementById('preview-container');
 let scale     = 1;
@@ -986,6 +950,7 @@ let lastScale = 1;
 function openPreview(src, type) {
     modal.style.display = 'flex';
     scale = 1;
+    lastScale = 1;
     let content = "";
     if (type === 'img') {
         content = `<img src="${src}" id="preview-content" style="transform: scale(1)">`;
@@ -993,7 +958,6 @@ function openPreview(src, type) {
         content = `<video src="${src}" id="preview-content" controls autoplay style="transform: scale(1)"></video>`;
     }
     container.innerHTML = content;
-    initZoom();
 }
 
 function closePreview() {
@@ -1001,9 +965,8 @@ function closePreview() {
     container.innerHTML = "";
 }
 
-function initZoom() {
-    const el = document.getElementById('preview-content');
-
+// Inisialisasi Event Listener Zoom Cukup 1 Kali di Luar
+(function setupZoom() {
     container.addEventListener('touchstart', (e) => {
         if (e.touches.length === 2) {
             lastDist = Math.hypot(
@@ -1014,6 +977,9 @@ function initZoom() {
     });
 
     container.addEventListener('touchmove', (e) => {
+        const el = document.getElementById('preview-content');
+        if (!el) return;
+
         if (e.touches.length === 2) {
             e.preventDefault();
             const dist = Math.hypot(
@@ -1036,7 +1002,11 @@ function initZoom() {
     container.addEventListener('touchend', () => {
         lastScale = scale;
     });
-}
+})();
+
+/* ================= INIT ================= */
+fetchInventory();
+setInterval(() => fetchInventory(true), 60000);
 </script>
 
 </body>
