@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c7528b4cf7354650aec5b75cbd89323f"}'></script><!-- End Cloudflare Web Analytics -->
-<meta charset="UTF-8">
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c7528b4cf7354650aec5b75cbd89323f"}'></script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ken Aquatic Catalog</title>
 
@@ -490,7 +489,6 @@ footer {
 <div id="product-display"></div>
 
 <div class="floating-container">
-    <!-- Tombol Log Update -->
     <button class="float-btn float-log" onclick="openUpdateLog()" title="Log Update Data">
         <span>🔔</span>
         <span class="notif-badge" id="notif-badge">0</span>
@@ -504,33 +502,31 @@ footer {
 </div>
 
 <footer>
-    &copy; 2026 Ken Aquatic - Dusun 2, Selaganggeng, rt3 rw5, Kabupaten Purbalingga, Jawa Tengah 53352
+    © 2026 Ken Aquatic - Dusun 2, Selaganggeng, rt3 rw5, Kabupaten Purbalingga, Jawa Tengah 53352
 </footer>
 
-<!-- Modal Pratinjau Gambar -->
 <div id="preview-modal">
-    <span class="close-preview" onclick="closePreview()">&times;</span>
+    <span class="close-preview" onclick="closePreview()">×</span>
     <div id="preview-container"></div>
 </div>
 
-<!-- Modal Update Log -->
 <div id="update-log-modal" onclick="handleLogModalBgClick(event)">
     <div class="log-sheet" id="log-sheet">
         <div class="log-header">
-            <h3>🔔 Update Data Katalog</h3>
+            <h3>🔔 Update Barang, Harga & Stok</h3>
             <div style="display:flex;align-items:center;gap:12px;">
                 <span class="log-timestamp" id="log-timestamp">—</span>
                 <button class="close-log" onclick="closeUpdateLog()">✕</button>
             </div>
         </div>
         <div class="log-body" id="log-body">
-            <!-- Diisi oleh JS -->
-        </div>
+            </div>
     </div>
 </div>
 
 
-<script>const sheetURL = 'https://opensheet.elk.sh/1F-Zjv-THQiZ6Hb6_NQULE7q1QYmlxcG47-6UV63AC2o/Sheet1';
+<script>
+const sheetURL = 'https://opensheet.elk.sh/1F-Zjv-THQiZ6Hb6_NQULE7q1QYmlxcG47-6UV63AC2o/Sheet1';
 const CACHE_KEY = 'kenaquatic_cache_v1';
 
 let products = [];
@@ -714,6 +710,11 @@ function fetchInventory(isSilent=false){
         saveCache(newProducts);
         products = newProducts;
         render();
+
+        // Tampilkan popup otomatis di awal saat pertama kali membuka website
+        if (!isSilent) {
+            openUpdateLog();
+        }
     })
     .catch(err => {
         console.error("Gagal mengambil data:", err);
@@ -754,15 +755,15 @@ function render(){
         const url = p.url.toLowerCase();
         const ytId = getYouTubeId(p.url);
 
+        // Gunakan data-src untuk lazy load video, muted & playsinline
         if (ytId) {
             mediaHtml = `<iframe width="100%" height="200"
-                src="https://www.youtube.com/embed/${ytId}"
-                frameborder="0" allowfullscreen
+                data-src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1"
+                frameborder="0" allow="autoplay; encrypted-media" allowfullscreen
                 style="border-radius:8px;"></iframe>`;
         } else if (url.match(/\.(mp4|webm|mov)$/)) {
-            mediaHtml = `<video controls onclick="openPreview('${p.url}', 'video')"
+            mediaHtml = `<video controls muted playsinline data-src="${p.url}" onclick="openPreview('${p.url}', 'video')"
                 style="width:100%; max-width:250px; border-radius:8px;">
-                <source src="${p.url}">
             </video>`;
         } else {
             mediaHtml = `<img src="${p.url}"
@@ -797,11 +798,53 @@ function render(){
     }).join("");
 }
 
+/* ================= ACCORDION & MEDIA CONTROL ================= */
 function toggleItem(el){
     const item = el.closest('.curtain-item');
     const isActive = item.classList.contains("active");
-    document.querySelectorAll(".curtain-item").forEach(i => i.classList.remove("active"));
-    if(!isActive) item.classList.add("active");
+
+    // Otomatis tutup semua tirai lain & hentikan media
+    document.querySelectorAll(".curtain-item").forEach(i => {
+        i.classList.remove("active");
+        stopMedia(i);
+    });
+
+    // Jika tirai yang diklik belum aktif, buka dan load videonya
+    if(!isActive) {
+        item.classList.add("active");
+        loadMedia(item);
+    }
+}
+
+function stopMedia(item) {
+    const video = item.querySelector('video');
+    if (video) {
+        video.pause();
+        video.currentTime = 0;
+        if (video.src) {
+            video.removeAttribute('src');
+            video.load();
+        }
+    }
+    const iframe = item.querySelector('iframe');
+    if (iframe) {
+        if (iframe.src) {
+            iframe.removeAttribute('src');
+        }
+    }
+}
+
+function loadMedia(item) {
+    const video = item.querySelector('video[data-src]');
+    if (video && !video.src) {
+        video.src = video.getAttribute('data-src');
+        video.muted = true;
+        video.play().catch(() => {});
+    }
+    const iframe = item.querySelector('iframe[data-src]');
+    if (iframe && !iframe.src) {
+        iframe.src = iframe.getAttribute('data-src');
+    }
 }
 
 /* ================= UPDATE LOG MODAL ================= */
@@ -832,7 +875,7 @@ function renderLogBody() {
         body.innerHTML = `
         <div class="log-empty">
             <div class="log-empty-icon">📋</div>
-            <p>Belum ada data yang dimuat.</p>
+            <p>Memuat data terbaru...</p>
         </div>`;
         return;
     }
@@ -844,8 +887,8 @@ function renderLogBody() {
         body.innerHTML = `
         <div class="log-empty">
             <div class="log-empty-icon">✅</div>
-            <p style="font-weight:700;color:#333;">Semua data sudah up-to-date</p>
-            <p style="font-size:12px;color:#aaa;">Tidak ada perubahan stok, harga,<br>maupun produk baru sejak sesi terakhir.</p>
+            <p style="font-weight:700;color:#333;">Katalog Siap & Up-to-Date</p>
+            <p style="font-size:12px;color:#666;margin-top:5px;">Update produk, harga, dan stok terbaru bulan ini siap diakses.</p>
         </div>
         <p class="log-footer-note">Data diperbarui otomatis setiap 60 detik</p>`;
         return;
@@ -857,7 +900,7 @@ function renderLogBody() {
         html += `
         <div class="log-section">
             <div class="log-section-title section-new">
-                🆕 Produk Baru
+                🆕 Produk Baru Bulan Ini
                 <span style="background:#27ae60;color:#fff;border-radius:20px;padding:1px 8px;font-size:10px;">
                     ${changes.newItems.length}
                 </span>
@@ -955,7 +998,7 @@ function openPreview(src, type) {
     if (type === 'img') {
         content = `<img src="${src}" id="preview-content" style="transform: scale(1)">`;
     } else {
-        content = `<video src="${src}" id="preview-content" controls autoplay style="transform: scale(1)"></video>`;
+        content = `<video src="${src}" id="preview-content" controls autoplay muted playsinline style="transform: scale(1)"></video>`;
     }
     container.innerHTML = content;
 }
