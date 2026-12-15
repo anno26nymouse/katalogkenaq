@@ -101,6 +101,16 @@ nav button.active {
     color: var(--primary-dark);
 }
 
+nav button.nav-mitra {
+    border-color: #e74c3c;
+    color: #ff8f80;
+}
+
+nav button.nav-mitra.active {
+    background: #e74c3c;
+    color: white;
+}
+
 /* ================= SKELETON ================= */
 .skeleton {
     background: linear-gradient(90deg,#eee,#f5f5f5,#eee);
@@ -248,16 +258,26 @@ footer {
     z-index: 3000;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background: rgba(0,0,0,0.9);
+    background: rgba(0,0,0,0.92);
     justify-content: center;
     align-items: center;
+    flex-direction: column;
     overflow: hidden;
     touch-action: none;
 }
 
+#preview-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
 #preview-content {
     max-width: 95%;
-    max-height: 80%;
+    max-height: 75vh;
+    border-radius: 8px;
     transition: transform 0.1s ease-out;
     transform-origin: center center;
 }
@@ -266,9 +286,41 @@ footer {
     position: absolute;
     top: 20px; right: 20px;
     color: white;
-    font-size: 30px;
+    font-size: 32px;
+    font-weight: bold;
     cursor: pointer;
     z-index: 3001;
+    background: rgba(255,255,255,0.15);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    line-height: 1;
+}
+
+.preview-caption-box {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 35, 46, 0.9);
+    border: 1px solid var(--accent-color);
+    padding: 12px 20px;
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+    z-index: 3001;
+    max-width: 85%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.preview-caption-title {
+    font-weight: bold;
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: #e0f7ff;
 }
 
 /* ================= UPDATE LOG MODAL ================= */
@@ -461,10 +513,268 @@ footer {
     border-top: 1px solid #eee;
     margin: 8px 16px 0;
 }
+
+/* ================= MITRA (PARTNER WEBSITE) ================= */
+.partner-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    padding: 10px;
+}
+
+.partner-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.partner-photo-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/10;
+    background: #eee;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.partner-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.partner-photo-wrapper:hover .partner-photo {
+    transform: scale(1.05);
+}
+
+.partner-preview-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: rgba(18, 35, 46, 0.85);
+    color: var(--accent-color);
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    pointer-events: none;
+}
+
+.partner-info {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.partner-name {
+    font-weight: bold;
+    font-size: 13px;
+    color: #c0392b;
+    margin-bottom: 8px;
+    flex-grow: 1;
+    text-align: center;
+}
+
+.btn-visit-partner {
+    display: block;
+    text-align: center;
+    background: #e74c3c;
+    color: white;
+    padding: 8px 10px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* ================= WELCOME POPUP ================= */
+#welcome-popup {
+    display: flex;
+    position: fixed;
+    z-index: 5000;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(rgba(18,35,46,0.94), rgba(18,35,46,0.98));
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 25px;
+    box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+#welcome-popup.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.close-welcome-x {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(0, 212, 255, 0.5);
+    color: #e0f7ff;
+    font-size: 22px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 5001;
+    transition: background 0.2s, transform 0.2s;
+    line-height: 1;
+}
+
+.close-welcome-x:hover,
+.close-welcome-x:active {
+    background: var(--accent-color);
+    color: var(--primary-dark);
+    transform: scale(1.08);
+}
+
+.welcome-mascot {
+    width: 300px;
+    height: 300px;
+    max-width: 80vw;
+    max-height: 40vh;
+    object-fit: contain;
+    margin-bottom: 20px;
+    animation: floatMascot 3s ease-in-out infinite;
+}
+
+@keyframes floatMascot {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+}
+
+.welcome-text-1,
+.welcome-text-2 {
+    font-family: monospace;
+    font-weight: 700;
+    max-width: 600px;
+    margin: 0 auto;
+    min-height: 1.4em;
+}
+
+.welcome-text-1 {
+    color: #e0f7ff;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.welcome-text-2 {
+    color: var(--accent-color);
+    font-size: 17px;
+    margin-top: 16px;
+    letter-spacing: 1px;
+}
+
+.welcome-cursor { animation: blink 1s infinite; }
+
+.welcome-btn {
+    margin-top: 28px;
+    background: var(--accent-color);
+    border: none;
+    color: var(--primary-dark);
+    font-weight: 900;
+    font-size: 14px;
+    padding: 12px 28px;
+    border-radius: 25px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+}
+
+.welcome-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
 </style>
 </head>
 
 <body>
+
+<div id="welcome-popup">
+    <button class="close-welcome-x" onclick="closeWelcomePopup()" title="Tutup">✕</button>
+    <img src="mascot.png" alt="Mascot Ken Aquatic" class="welcome-mascot"
+         onerror="this.onerror=null;this.src='https://via.placeholder.com/300x300/12232e/00d4ff?text=Mascot';">
+    <div class="welcome-text-1" id="welcome-text-1"></div>
+    <div class="welcome-text-2" id="welcome-text-2"></div>
+    <button class="welcome-btn" id="welcome-btn" onclick="closeWelcomePopup()">Mulai Jelajahi 🐟</button>
+</div>
+
+<script>
+(function(){
+    const welcomeText1 = "Selamat datang di portal Ken Aquatic, tempat dimana anda bisa melihat semua yang tersedia di toko yang bisa diakses kapanpun dan dimanapun, sebelum membeli produk yang anda cari";
+    const welcomeText2 = "Be happyyyyy, this is for youhuuuuu";
+
+    let welcomeTimers = [];
+    let isWelcomeClosed = false;
+
+    function typeWelcome(elId, text, speed, callback){
+        const el = document.getElementById(elId);
+        if(!el || isWelcomeClosed) return;
+        let idx = 0;
+        el.textContent = '';
+        function step(){
+            if(isWelcomeClosed) return;
+            if(idx < text.length){
+                el.textContent = text.substring(0, idx + 1);
+                const cursor = document.createElement('span');
+                cursor.className = 'welcome-cursor';
+                cursor.textContent = '_';
+                el.appendChild(cursor);
+                idx++;
+                welcomeTimers.push(setTimeout(step, speed));
+            } else if (callback) {
+                callback();
+            }
+        }
+        step();
+    }
+
+    function startWelcomeAnimation(){
+        typeWelcome('welcome-text-1', welcomeText1, 90, function(){
+            if(isWelcomeClosed) return;
+            welcomeTimers.push(setTimeout(function(){
+                typeWelcome('welcome-text-2', welcomeText2, 120, function(){
+                    const btn = document.getElementById('welcome-btn');
+                    if(btn) btn.classList.add('show');
+                });
+            }, 400));
+        });
+    }
+
+    window.closeWelcomePopup = function(){
+        if(isWelcomeClosed) return;
+        isWelcomeClosed = true;
+        welcomeTimers.forEach(t => clearTimeout(t));
+        welcomeTimers = [];
+        const popup = document.getElementById('welcome-popup');
+        if(!popup) return;
+        popup.classList.add('hidden');
+        setTimeout(function(){ popup.style.display = 'none'; }, 400);
+    };
+
+    startWelcomeAnimation();
+})();
+</script>
 
 <header>
     <div class="header-title">
@@ -483,6 +793,7 @@ footer {
         <button onclick="setCategory('media',this)">Media</button>
         <button onclick="setCategory('aquarium',this)">Aquarium</button>
         <button onclick="setCategory('pancing',this)">Pancing</button>
+        <button class="nav-mitra" onclick="setCategory('mitra',this)">Mitra</button>
     </nav>
 </header>
 
@@ -505,9 +816,10 @@ footer {
     © 2026 Ken Aquatic - Dusun 2, Selaganggeng, rt3 rw5, Kabupaten Purbalingga, Jawa Tengah 53352
 </footer>
 
-<div id="preview-modal">
+<div id="preview-modal" onclick="handlePreviewBgClick(event)">
     <span class="close-preview" onclick="closePreview()">×</span>
     <div id="preview-container"></div>
+    <div id="preview-caption" class="preview-caption-box" style="display:none;"></div>
 </div>
 
 <div id="update-log-modal" onclick="handleLogModalBgClick(event)">
@@ -532,6 +844,16 @@ const CACHE_KEY = 'kenaquatic_cache_v1';
 let products = [];
 let currentCategory = "ikan";
 let lastChanges = null;
+
+/* ================= DATA MITRA (WEBSITE PARTNER) =================
+   Data mitra diambil otomatis dari Google Sheet yang sama dengan produk.
+   Tambahkan baris baru di sheet dengan ketentuan:
+   - category : isi "mitra"
+   - name     : nama website mitra
+   - url      : link foto/gambar mitra
+   - desc     : link URL website mitra (dibuka saat tombol diklik)
+   - price, stock : boleh dikosongkan / 0, tidak dipakai untuk mitra
+================================================================= */
 
 /* ================= TYPING EFFECT ================= */
 const text = "Soal Channa, tidak perlu ditanya, disini tempatnya";
@@ -721,9 +1043,50 @@ function fetchInventory(isSilent=false){
     });
 }
 
+/* ================= RENDER MITRA ================= */
+function renderPartners(){
+    const display = document.getElementById("product-display");
+    const partnerList = products.filter(p => p.category === "mitra");
+
+    if (partnerList.length === 0) {
+        display.innerHTML = `<p style="text-align:center; padding:50px; color:#666;">Belum ada website mitra di sheet.</p>`;
+        return;
+    }
+
+    display.innerHTML = `<div class="partner-grid">` + partnerList.map((m, idx) => `
+        <div class="partner-card">
+            <div class="partner-photo-wrapper" onclick="openPartnerPreview(${idx})">
+                <img class="partner-photo" src="${m.url}" alt="${m.name}"
+                     onerror="this.onerror=null;this.src='https://via.placeholder.com/300x190?text=Mitra';">
+                <span class="partner-preview-badge">🔍 Pratinjau</span>
+            </div>
+            <div class="partner-info">
+                <div class="partner-name">${m.name}</div>
+                <a class="btn-visit-partner" href="${m.desc}" target="_blank" rel="noopener">Kunjungi Website</a>
+            </div>
+        </div>
+    `).join("") + `</div>`;
+}
+
+function openPartnerPreview(idx) {
+    const partnerList = products.filter(p => p.category === "mitra");
+    const m = partnerList[idx];
+    if (!m) return;
+    openPreview(m.url, 'img', {
+        title: m.name,
+        link: m.desc
+    });
+}
+
 /* ================= RENDER PRODUK ================= */
 function render(){
     const display = document.getElementById("product-display");
+
+    if (currentCategory === "mitra") {
+        renderPartners();
+        return;
+    }
+
     let filtered = products
         .filter(p => p.category === currentCategory)
         .sort((a, b) => {
@@ -984,28 +1347,48 @@ function renderLogBody() {
 }
 
 /* ================= PREVIEW MODAL & PINCH ZOOM ================= */
-let modal     = document.getElementById('preview-modal');
-let container = document.getElementById('preview-container');
-let scale     = 1;
-let lastDist  = 0;
-let lastScale = 1;
+let modal      = document.getElementById('preview-modal');
+let container  = document.getElementById('preview-container');
+let captionBox = document.getElementById('preview-caption');
+let scale      = 1;
+let lastDist   = 0;
+let lastScale  = 1;
 
-function openPreview(src, type) {
+function openPreview(src, type, meta = null) {
     modal.style.display = 'flex';
     scale = 1;
     lastScale = 1;
     let content = "";
     if (type === 'img') {
-        content = `<img src="${src}" id="preview-content" style="transform: scale(1)">`;
+        content = `<img src="${src}" id="preview-content" style="transform: scale(1)" onerror="this.onerror=null;this.src='https://via.placeholder.com/600x400?text=Pratinjau+Tidak+Tersedia';">`;
     } else {
         content = `<video src="${src}" id="preview-content" controls autoplay muted playsinline style="transform: scale(1)"></video>`;
     }
     container.innerHTML = content;
+
+    if (meta && (meta.title || meta.link)) {
+        captionBox.style.display = 'block';
+        captionBox.innerHTML = `
+            ${meta.title ? `<div class="preview-caption-title">${meta.title}</div>` : ''}
+            ${meta.link ? `<a class="btn-visit-partner" href="${meta.link}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 18px;">Kunjungi Website ↗</a>` : ''}
+        `;
+    } else {
+        captionBox.style.display = 'none';
+        captionBox.innerHTML = '';
+    }
 }
 
 function closePreview() {
     modal.style.display = 'none';
     container.innerHTML = "";
+    captionBox.style.display = 'none';
+    captionBox.innerHTML = "";
+}
+
+function handlePreviewBgClick(e) {
+    if (e.target === modal || e.target === container) {
+        closePreview();
+    }
 }
 
 // Inisialisasi Event Listener Zoom Cukup 1 Kali di Luar
