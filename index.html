@@ -237,6 +237,100 @@ nav button.nav-mitra.active {
     50% { transform: scale(1.2); }
 }
 
+/* ================= MODE CHANNA LOVERS (header & floating disesuaikan) ================= */
+body.channa-mode header {
+    display: none;
+}
+
+body.channa-mode .floating-container {
+    bottom: 120px; /* 1.5x dari posisi normal (80px) */
+}
+
+/* ================= CHANNA LOVERS FLOATING NAV ================= */
+.channa-float-nav {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--primary-dark), #1d3a4a);
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
+    padding: 10px 22px;
+    border-radius: 40px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35), 0 0 12px rgba(0,212,255,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+.channa-float-nav:active { transform: translateX(-50%) scale(0.95); }
+
+.channa-float-nav.active {
+    background: var(--accent-color);
+    color: var(--primary-dark);
+    box-shadow: 0 4px 16px rgba(0,212,255,0.6);
+}
+
+.channa-nav-icon { font-size: 16px; }
+
+.channa-section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px 20px;
+    text-align: center;
+}
+
+.channa-section-header h3 {
+    color: var(--primary-dark);
+    margin: 0;
+}
+
+.btn-back-channa {
+    background: none;
+    border: 1px solid var(--primary-dark);
+    color: var(--primary-dark);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* ================= BUBBLE ANIMATION ================= */
+.bubble {
+    position: fixed;
+    bottom: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(0,212,255,0.25) 60%, rgba(0,212,255,0.05) 100%);
+    border: 1px solid rgba(255,255,255,0.4);
+    pointer-events: none;
+    z-index: 1500;
+    animation-name: bubble-rise;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+}
+
+@keyframes bubble-rise {
+    0% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 0.85;
+    }
+    85% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate(var(--drift), -105vh) scale(1);
+        opacity: 0;
+    }
+}
+
 /* ================= FOOTER ================= */
 footer {
     position: fixed;
@@ -812,6 +906,10 @@ footer {
     </a>
 </div>
 
+<button class="channa-float-nav" id="channa-float-nav" onclick="showChannaLovers()" title="Lihat koleksi khusus ikan Channa">
+    <span class="channa-nav-icon">🐟</span> Channa Lovers
+</button>
+
 <footer>
     © 2026 Ken Aquatic - Dusun 2, Selaganggeng, rt3 rw5, Kabupaten Purbalingga, Jawa Tengah 53352
 </footer>
@@ -855,6 +953,15 @@ let lastChanges = null;
    - price, stock : boleh dikosongkan / 0, tidak dipakai untuk mitra
 ================================================================= */
 
+/* ================= DATA KHUSUS CHANNA (CHANNA LOVERS) =================
+   Tombol melayang "Channa Lovers" menampilkan produk dari sheet yang sama,
+   cukup tambahkan baris baru dengan ketentuan:
+   - category : isi "channa"
+   - name, price, stock, desc, url : diisi seperti produk ikan biasa
+     (url bisa link foto, link video .mp4/.webm, atau link YouTube — otomatis
+     dideteksi dan video/foto baru dimuat saat kartu produk diklik/dibuka)
+================================================================= */
+
 /* ================= TYPING EFFECT ================= */
 const text = "Soal Channa, tidak perlu ditanya, disini tempatnya";
 let i = 0;
@@ -865,19 +972,15 @@ function typeEffect(){
         i++;
         setTimeout(typeEffect, 50);
     } else {
-        setTimeout(hideTyping, 5000);
+        // Tunggu kursor "_" berkedip 3x (1 siklus blink = 1 detik) lalu ulangi
+        setTimeout(restartTyping, 3000);
     }
 }
 
-function hideTyping(){
-    const box = document.getElementById("type-box");
-    if(!box) return;
-    box.style.height = "0";
-    box.style.margin = "0";
-    box.style.padding = "0";
-    box.style.opacity = "0";
-    box.style.overflow = "hidden";
-    setTimeout(()=>{ box.style.display = "none"; }, 300);
+function restartTyping(){
+    i = 0;
+    document.getElementById("typed-text").textContent = "";
+    typeEffect();
 }
 
 typeEffect();
@@ -887,7 +990,22 @@ function setCategory(category, element) {
     currentCategory = category.toLowerCase();
     document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
     element.classList.add('active');
+    const channaBtn = document.getElementById('channa-float-nav');
+    if (channaBtn) channaBtn.classList.remove('active');
+    document.body.classList.remove('channa-mode');
     render();
+}
+
+/* ================= CHANNA LOVERS ================= */
+function showChannaLovers() {
+    currentCategory = "channa";
+    document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+    const channaBtn = document.getElementById('channa-float-nav');
+    if (channaBtn) channaBtn.classList.add('active');
+    document.body.classList.add('channa-mode');
+    render();
+    const display = document.getElementById('product-display');
+    if (display) display.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ================= SKELETON ================= */
@@ -1104,12 +1222,26 @@ function render(){
             return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
         });
 
+    const channaHeader = currentCategory === "channa" ? `
+        <div class="channa-section-header">
+            <h3>🐟 Koleksi Channa Lovers</h3>
+            <button class="btn-back-channa" onclick="setCategory('ikan', document.querySelector('nav button'))">← Kembali ke Semua Produk</button>
+        </div>` : "";
+
     if(filtered.length === 0){
+        if (currentCategory === "channa") {
+            display.innerHTML = channaHeader + `
+                <div style="text-align:center; padding:30px 20px; color:#666;">
+                    <p>Belum ada produk khusus Channa di sheet.</p>
+                    <p style="font-size:13px; margin-top:8px;">Tambahkan baris baru di Google Sheet dengan kolom <b>category</b> diisi <b>"channa"</b> untuk menampilkannya di sini.</p>
+                </div>`;
+            return;
+        }
         display.innerHTML = `<p style="text-align:center; padding:50px; color:#666;">Produk kosong di kategori ${currentCategory}.</p>`;
         return;
     }
 
-    display.innerHTML = filtered.map((p) => {
+    display.innerHTML = channaHeader + filtered.map((p) => {
         const isOutOfStock = p.stock <= 0;
         const cardClass    = isOutOfStock ? "curtain-item out-of-stock" : "curtain-item";
         const stockStatus  = isOutOfStock ? "HABIS" : p.stock;
@@ -1429,6 +1561,128 @@ function handlePreviewBgClick(e) {
         lastScale = scale;
     });
 })();
+
+/* ================= BUBBLE ANIMATION & SOUND ================= */
+let bubbleAudioCtx = null;
+
+function getBubbleAudioCtx(){
+    if(!bubbleAudioCtx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) bubbleAudioCtx = new AC();
+    }
+    return bubbleAudioCtx;
+}
+
+// Browser memblokir audio sebelum ada interaksi user, jadi resume saat sentuhan/klik pertama
+function unlockBubbleAudio(){
+    const ctx = getBubbleAudioCtx();
+    if(ctx && ctx.state === 'suspended') ctx.resume();
+    document.removeEventListener('click', unlockBubbleAudio);
+    document.removeEventListener('touchstart', unlockBubbleAudio);
+}
+document.addEventListener('click', unlockBubbleAudio);
+document.addEventListener('touchstart', unlockBubbleAudio);
+
+// Noise buffer pendek dipakai sebagai "badan" suara pop gelembung (lebih natural dari nada murni)
+let bubbleNoiseBuffer = null;
+function getBubbleNoiseBuffer(ctx){
+    if(bubbleNoiseBuffer) return bubbleNoiseBuffer;
+    const len = ctx.sampleRate * 0.25;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    bubbleNoiseBuffer = buf;
+    return buf;
+}
+
+// Satu "pop" gelembung = noise difilter bandpass (desis air) + sapuan nada sinus turun cepat (denting udara lepas)
+function playSingleBlup(delay, freqStart, freqEnd, dur, volume){
+    const ctx = getBubbleAudioCtx();
+    if(!ctx) return;
+    const t0 = ctx.currentTime + delay;
+
+    // Lapisan 1: sapuan nada pendek (badan "blup")
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freqStart, t0);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    oscGain.gain.setValueAtTime(0.0001, t0);
+    oscGain.gain.exponentialRampToValueAtTime(volume, t0 + 0.012);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(oscGain);
+
+    // Lapisan 2: letupan noise difilter (tekstur gelembung pecah di permukaan air)
+    const noise = ctx.createBufferSource();
+    noise.buffer = getBubbleNoiseBuffer(ctx);
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(freqStart * 1.8, t0);
+    bandpass.frequency.exponentialRampToValueAtTime(freqEnd * 1.2, t0 + dur);
+    bandpass.Q.value = 2.2;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, t0);
+    noiseGain.gain.exponentialRampToValueAtTime(volume * 0.5, t0 + 0.008);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.7);
+    noise.connect(bandpass);
+    bandpass.connect(noiseGain);
+
+    // Lowpass akhir biar nggak terdengar "digital"/berisik, lebih lembut seperti terendam air
+    const masterFilter = ctx.createBiquadFilter();
+    masterFilter.type = 'lowpass';
+    masterFilter.frequency.value = 1200;
+    oscGain.connect(masterFilter);
+    noiseGain.connect(masterFilter);
+    masterFilter.connect(ctx.destination);
+
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+    noise.start(t0);
+    noise.stop(t0 + dur + 0.03);
+}
+
+function playBubbleSound(){
+    // Suara "blubuk-blubuk" realistis: beberapa letupan kecil dengan jarak & nada acak,
+    // meniru beberapa gelembung udara pecah bergantian di dalam air
+    const popCount = 4 + Math.floor(Math.random() * 3); // 4-6 letupan
+    let t = 0;
+    for(let n = 0; n < popCount; n++){
+        const freqStart = 260 + Math.random() * 180;
+        const freqEnd = 90 + Math.random() * 60;
+        const dur = 0.08 + Math.random() * 0.08;
+        const volume = 0.16 + Math.random() * 0.12;
+        playSingleBlup(t, freqStart, freqEnd, dur, volume);
+        t += 0.07 + Math.random() * 0.09;
+    }
+}
+
+function createBubble(xPercent, baseSize){
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    const size = baseSize + Math.random() * 5;
+    const duration = 3.5 + Math.random() * 2.5;
+    const drift = Math.round(Math.random() * 70 - 35) + 'px';
+    bubble.style.width = size + 'px';
+    bubble.style.height = size + 'px';
+    bubble.style.left = (xPercent + (Math.random() * 8 - 4)) + '%';
+    bubble.style.setProperty('--drift', drift);
+    bubble.style.animationDuration = duration + 's';
+    bubble.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(bubble);
+    setTimeout(() => bubble.remove(), (duration + 0.6) * 1000);
+}
+
+function spawnBubbleGroup(){
+    playBubbleSound();
+    // Pojok kiri bawah
+    for(let i = 0; i < 6; i++) createBubble(2, 4);
+    // Pojok kanan bawah
+    for(let i = 0; i < 6; i++) createBubble(93, 4);
+    // Tengah bawah
+    for(let i = 0; i < 8; i++) createBubble(48, 5);
+}
+
+setInterval(spawnBubbleGroup, 5000);
 
 /* ================= INIT ================= */
 fetchInventory();
